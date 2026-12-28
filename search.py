@@ -25,6 +25,7 @@ for filename in os.listdir("pages"):
     pages[filename] = text
 
 # 3. Print how many pages you loaded (it should be 20)
+print("Loaded", len(pages), "pages")
 while True:
     word = input("Search (or q to quit): ").lower().strip()
     if word == "q":

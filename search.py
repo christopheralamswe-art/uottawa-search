@@ -1,17 +1,18 @@
 """A small search engine for saved uOttawa pages."""
-import re
-
-import os
 
 import math
+import os
+import re
 
 from bs4 import BeautifulSoup
+
 
 def split_words(text):
     return re.findall(r"[\w-]+", text.lower())
 
-# Step 1: load the pages
-pages = {}
+
+# Step 1: load the pages and split each one into words
+page_words = {}
 
 for filename in os.listdir("pages"):
     if not filename.endswith(".html"):
@@ -23,15 +24,9 @@ for filename in os.listdir("pages"):
     soup = BeautifulSoup(html, "html.parser")
     main = soup.find("main") or soup  # leave out the menus
     text = main.get_text(separator=" ", strip=True)
-    pages[filename] = text
-
-print("Loaded", len(pages), "pages")
-
-# Step 2: search the pages
-# Step 2: split every page into words once
-page_words = {}
-for filename, text in pages.items():
     page_words[filename] = split_words(text)
+
+print("Loaded", len(page_words), "pages")
 
 
 def rarity(word):
@@ -44,22 +39,32 @@ def rarity(word):
     return math.log(len(page_words) / pages_with_word)
 
 
-# Step 3: search the pages
-while True:
-    query = input("Search (or q to quit): ").lower().strip()
-    if query == "q":
-        break
+# Step 2: score every page and return the best ones first
+def search(query):
+    weights = {}
+    for word in split_words(query):
+        weights[word] = rarity(word)
 
-    query_words = split_words(query)
     results = []
     for filename, words in page_words.items():
         score = 0
-        for word in query_words:
-            score += words.count(word) * rarity(word)
+        for word, weight in weights.items():
+            score += words.count(word) * weight
         if score > 0:
             results.append((score, filename))
 
     results.sort(reverse=True)
-    print(len(results), "pages found")
-    for score, filename in results:
-        print(round(score, 2), filename)
+    return results
+
+
+# Step 3: ask for searches, but only when you run this file directly
+if __name__ == "__main__":
+    while True:
+        query = input("Search (or q to quit): ").lower().strip()
+        if query == "q":
+            break
+
+        results = search(query)
+        print(len(results), "pages found")
+        for score, filename in results[:10]:
+            print(round(score, 2), filename)

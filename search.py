@@ -8,6 +8,18 @@ from bs4 import BeautifulSoup
 
 TITLE_BOOST = 5  # count each title word as if it appeared 5 extra times
 
+# Small words that don't say what the search is about
+SKIP = set("a an and are do for how i in is my no of on the to what when where with".split())
+
+# Words students type, and the words uOttawa uses for the same thing
+SAME_MEANING = {
+    "drop": "withdraw withdrawing withdrawal",
+    "gpa": "grading grade average",
+    "doctor": "medical health",
+    "wifi": "wi-fi wireless",
+    "missed": "absence",
+}
+
 
 def split_words(text):
     words = []
@@ -54,7 +66,11 @@ def rarity(word):
 def search(query):
     weights = {}
     for word in split_words(query):
+        if word in SKIP:
+            continue
         weights[word] = rarity(word)
+        for other in split_words(SAME_MEANING.get(word, "")):
+            weights[other] = rarity(other)
 
     results = []
     for filename, words in page_words.items():

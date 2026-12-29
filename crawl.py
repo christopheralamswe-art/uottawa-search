@@ -9,7 +9,7 @@ import requests
 from bs4 import BeautifulSoup
 
 SITE = "https://www.uottawa.ca"
-MAX_PAGES = 200
+MAX_PAGES = 1000
 START = [
     SITE + "/en/current-students",
     SITE + "/study/new-students",

@@ -2,7 +2,7 @@
 
 import new_questions
 import questions
-from search import search
+from search import same_page, search
 
 
 def evaluate(name, tests):
@@ -10,6 +10,7 @@ def evaluate(name, tests):
     print(name)
     found = 0
     for query, right_page in tests.items():
+        right_page = same_page.get(right_page, right_page)
         top_3 = [filename for score, filename in search(query)[:3]]
         if right_page in top_3:
             found += 1

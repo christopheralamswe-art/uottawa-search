@@ -32,8 +32,10 @@ def split_words(text):
 
 # Step 1: load the pages and split each one into words
 page_words = {}
+first_copy = {}  # the first file we saw with each text
+same_page = {}  # which file stands for each page, copies included
 
-for filename in os.listdir("pages"):
+for filename in sorted(os.listdir("pages")):
     if not filename.endswith(".html"):
         continue  # skip other files, like .DS_Store on a Mac
 
@@ -44,9 +46,17 @@ for filename in os.listdir("pages"):
     main = soup.find("main") or soup  # leave out the menus
     text = main.get_text(separator=" ", strip=True)
     title = soup.title.get_text().split("|")[0] if soup.title else ""
-    page_words[filename] = split_words(text) + split_words(title) * TITLE_BOOST
+    words = split_words(text) + split_words(title) * TITLE_BOOST
 
-print("Loaded", len(page_words), "pages")
+    content = " ".join(words)
+    if content in first_copy:
+        same_page[filename] = first_copy[content]  # a copy, so don't list it twice
+    else:
+        first_copy[content] = filename
+        same_page[filename] = filename
+        page_words[filename] = words
+
+print("Loaded", len(page_words), "different pages from", len(same_page), "files")
 
 total_words = sum(len(words) for words in page_words.values())
 average_length = total_words / len(page_words)
